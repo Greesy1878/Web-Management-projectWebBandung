@@ -15,7 +15,26 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        $exceptions->report(function (\Throwable $exception) {
+            if (! request()->is('pariwisata', 'umkm')) {
+                return;
+            }
+
+            $previous = $exception->getPrevious();
+            $errorInfo = $previous instanceof \PDOException ? $previous->errorInfo : null;
+
+            error_log('tourism-route-exception '.json_encode([
+                'exception' => $exception::class,
+                'code' => $exception->getCode(),
+                'sqlState' => $errorInfo[0] ?? null,
+                'previous' => $previous ? [
+                    'exception' => $previous::class,
+                    'code' => $previous->getCode(),
+                ] : null,
+            ]));
+
+            return false;
+        });
     })->create();
 
 if (getenv('VERCEL') || isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
