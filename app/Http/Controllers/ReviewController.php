@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Review;
-use Illuminate\Support\Facades\Storage;
+use App\Services\BlobStorageService;
 
 class ReviewController extends Controller
 {
@@ -20,7 +20,7 @@ class ReviewController extends Controller
         return view('detail.index', compact('reviews'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, BlobStorageService $blobStorage)
     {
         $request->validate([
             'name' => 'required|string|max:100',
@@ -32,7 +32,7 @@ class ReviewController extends Controller
 
         $path = null;
         if ($request->hasFile('media')) {
-            $path = $request->file('media')->store('reviews', 'public');
+            $path = $blobStorage->upload($request->file('media'), 'reviews', 'storage_public');
         }
 
         Review::create([
@@ -46,11 +46,11 @@ class ReviewController extends Controller
         return redirect()->back()->with('success', 'Ulasan berhasil dikirim!');
     }
 
-    public function destroy($id)
+    public function destroy($id, BlobStorageService $blobStorage)
     {
         $review = Review::findOrFail($id);
         if ($review->media_path) {
-            Storage::disk('public')->delete($review->media_path);
+            $blobStorage->delete($review->media_path);
         }
         $review->delete();
 

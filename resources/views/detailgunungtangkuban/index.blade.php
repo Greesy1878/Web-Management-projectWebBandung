@@ -1,19 +1,8 @@
 <?php
-// Database connection
-$host = 'localhost';
-$dbname = 'pariwisata';
-$username = 'root';
-$password = '';
+// Database connection using Laravel's configured DB connection
+$pdo = \Illuminate\Support\Facades\DB::connection()->getPdo();
 
-try {
-    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-} catch (PDOException $e) {
-    echo "Connection failed: " . htmlspecialchars($e->getMessage());
-    exit;
-}
-
-// Handle file upload function
+// Handle file upload function using Vercel Blob or local fallback
 function handleFileUpload($file)
 {
     if (!isset($file) || $file['error'] !== UPLOAD_ERR_OK) {
@@ -25,19 +14,15 @@ function handleFileUpload($file)
         return null;
     }
 
-    $uploadDir = 'uploads/reviews/';
-    if (!file_exists($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
-    }
+    $uploadedFile = new \Illuminate\Http\UploadedFile(
+        $file['tmp_name'],
+        $file['name'],
+        $file['type'],
+        $file['error'],
+        true
+    );
 
-    $fileName = uniqid() . '_' . basename($file['name']);
-    $uploadPath = $uploadDir . $fileName;
-
-    if (move_uploaded_file($file['tmp_name'], $uploadPath)) {
-        return $uploadPath;
-    }
-
-    return null;
+    return app(\App\Services\BlobStorageService::class)->upload($uploadedFile, 'uploads/reviews');
 }
 
 // Example destination data
@@ -376,8 +361,8 @@ endfor;
                             <?php        if (!empty($review['media_path'])): ?>
                             <div class="review-media">
                                 <?php 
-                                $mediaPath = htmlspecialchars($review['media_path']);
-            $fileExtension = strtolower(pathinfo($mediaPath, PATHINFO_EXTENSION));
+                                $mediaPath = htmlspecialchars(\App\Services\BlobStorageService::mediaUrl($review['media_path']) ?? '');
+            $fileExtension = strtolower(pathinfo(parse_url($review['media_path'], PHP_URL_PATH) ?? $review['media_path'], PATHINFO_EXTENSION));
                                 ?>
                                 
                                 <?php            if (in_array($fileExtension, ['jpg', 'jpeg', 'png', 'gif'])): ?>

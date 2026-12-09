@@ -17,7 +17,7 @@ class PariwisataController extends Controller
     public function adminIndex()
     {
         $destinations = Destination::all();
-        return view('admin.pariwisata', compact('destinations'));
+        return view('admin.index', compact('destinations'));
     }
 
     public function detail($id)

@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\UmkmReview;
 use App\Models\UmkmDestination;
-use Illuminate\Support\Facades\Storage;
+use App\Services\BlobStorageService;
 
 class UmkmReviewController extends Controller
 {
@@ -22,9 +22,8 @@ class UmkmReviewController extends Controller
         return view('umkmdetail.index', compact('umkm'));
     }
 
-    public function store(Request $request, $umkmId)
+    public function store(Request $request, $umkmId, BlobStorageService $blobStorage)
     {
-        dd ($request->input());
         $request->validate([
             'name'   => 'required|string|max:100',
             'email'  => 'required|email',
@@ -35,7 +34,7 @@ class UmkmReviewController extends Controller
 
         $path = null;
         if ($request->hasFile('media')) {
-            $path = $request->file('media')->store('umkmreviews', 'public');
+            $path = $blobStorage->upload($request->file('media'), 'umkmreviews', 'storage_public');
         }
 
         UmkmReview::create([
@@ -50,12 +49,12 @@ class UmkmReviewController extends Controller
         return redirect()->back()->with('success', 'Ulasan berhasil dikirim!');
     }
 
-    public function destroy($id)
+    public function destroy($id, BlobStorageService $blobStorage)
     {
         $umkm_review = UmkmReview::findOrFail($id);
 
         if ($umkm_review->media_path) {
-            Storage::disk('public')->delete($umkm_review->media_path);
+            $blobStorage->delete($umkm_review->media_path);
         }
 
         $umkm_review->delete();

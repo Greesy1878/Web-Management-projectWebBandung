@@ -5,12 +5,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Destinasi - Glamping Lakeside Rancabali</title>
-    <link rel="stylesheet" href="{{ asset('css/detail.css') }}" >
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" >
-    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" >
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" >
+    <link rel="stylesheet" href="{{ asset('css/detail.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap">
 
 </head>
 
@@ -144,9 +144,96 @@
                 </div>
 
                 <!-- Map -->
-                    <div class="lokasi-section">
+                <div class="lokasi-section">
                     <h3 class="map-title">Peta Lokasi</h3>
-                    <diV class="map-container">{!! $destination->map !!} </diV>
+                    @php
+                        $mapValue = trim((string) $destination->map);
+                        $mapEmbedUrl = null;
+
+                        if ($mapValue !== '') {
+                            if (preg_match('/<iframe[^>]+src=["\']([^"\']+)/i', $mapValue, $iframeMatch)) {
+                                $mapEmbedUrl = $iframeMatch[1];
+                            } elseif (
+                                preg_match(
+                                    '/(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)/',
+                                    $mapValue,
+                                    $coordinateMatch,
+                                )
+                            ) {
+                                $mapEmbedUrl =
+                                    'https://www.google.com/maps?q=' .
+                                    rawurlencode($coordinateMatch[1] . ',' . $coordinateMatch[2]) .
+                                    '&output=embed';
+                            } elseif (filter_var($mapValue, FILTER_VALIDATE_URL)) {
+                                $resolvedMapUrl = $mapValue;
+                                if (
+                                    str_contains($mapValue, 'maps.app.goo.gl') ||
+                                    str_contains($mapValue, 'goo.gl/maps')
+                                ) {
+                                    $ch = curl_init($mapValue);
+                                    if ($ch) {
+                                        curl_setopt_array($ch, [
+                                            CURLOPT_NOBODY => true,
+                                            CURLOPT_FOLLOWLOCATION => true,
+                                            CURLOPT_RETURNTRANSFER => true,
+                                            CURLOPT_TIMEOUT => 5,
+                                        ]);
+                                        curl_exec($ch);
+                                        $resolvedMapUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL) ?: $mapValue;
+                                        curl_close($ch);
+                                    }
+                                }
+
+                                if (
+                                    preg_match(
+                                        '/search\/(-?\d+(?:\.\d+)*)[,+]+(-?\d+(?:\.\d+)*)/',
+                                        $resolvedMapUrl,
+                                        $coordinateMatch,
+                                    ) ||
+                                    preg_match(
+                                        '/@(-?\d+(?:\.\d+)*)[,+]+(-?\d+(?:\.\d+)*)/',
+                                        $resolvedMapUrl,
+                                        $coordinateMatch,
+                                    ) ||
+                                    preg_match(
+                                        '/[?!]3d(-?\d+(?:\.\d+)*)[!&]4d(-?\d+(?:\.\d+)*)/',
+                                        $resolvedMapUrl,
+                                        $coordinateMatch,
+                                    ) ||
+                                    preg_match(
+                                        '/[q=](-?\d+(?:\.\d+)*)[,+]+(-?\d+(?:\.\d+)*)/',
+                                        $resolvedMapUrl,
+                                        $coordinateMatch,
+                                    )
+                                ) {
+                                    $mapEmbedUrl =
+                                        'https://www.google.com/maps?q=' .
+                                        rawurlencode($coordinateMatch[1] . ',' . $coordinateMatch[2]) .
+                                        '&z=15&output=embed';
+                                } elseif (str_contains($resolvedMapUrl, 'google.com/maps')) {
+                                    $mapEmbedUrl =
+                                        $resolvedMapUrl .
+                                        (str_contains($resolvedMapUrl, '?') ? '&' : '?') .
+                                        'output=embed';
+                                }
+                            }
+                        }
+                    @endphp
+
+                    <div class="map-container">
+                        @if ($mapEmbedUrl)
+                            <iframe src="{{ $mapEmbedUrl }}" width="100%" height="350" style="border:0"
+                                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+                                title="Peta Lokasi {{ $destination->title }}"></iframe>
+                        @elseif ($mapValue)
+                            <a href="{{ filter_var($mapValue, FILTER_VALIDATE_URL) ? $mapValue : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($mapValue) }}"
+                                target="_blank" rel="noopener noreferrer">
+                                Buka lokasi di Google Maps
+                            </a>
+                        @else
+                            <p>Peta lokasi belum tersedia.</p>
+                        @endif
+                    </div>
                 </div>
 
             </div>
@@ -209,39 +296,39 @@
             <h3>Ulasan Pengunjung ({{ $destination->reviews->count() }} Ulasan)</h3>
             <div class="reviews-container">
                 @foreach ($destination->reviews as $review)
-                <div class="review-item">
-                    <div class="review-header">
-                        <div class="reviewer-info">
-                            <strong class="reviewer-name">{{ $review->name }}</strong>
-                            <span class="review-date">{{ $review->created_at }}</span>
-                        </div>
-                        <div class="review-rating">
-                            @for ($i = 1; $i < $review->rating; $i++)
-                                <i class="fas fa-star active"></i>
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="reviewer-info">
+                                <strong class="reviewer-name">{{ $review->name }}</strong>
+                                <span class="review-date">{{ $review->created_at }}</span>
+                            </div>
+                            <div class="review-rating">
+                                @for ($i = 1; $i < $review->rating; $i++)
+                                    <i class="fas fa-star active"></i>
                                 @endfor
                                 <i class="fas fa-star active"></i>
 
                                 <span class="rating-value">({{ $review->rating }}/5)</span>
+                            </div>
+                        </div>
+
+                        <div class="review-content">
+                            @if ($review->media_path)
+                                <img src="{{ \App\Services\BlobStorageService::mediaUrl($review->media_path) }}" alt="">
+                            @endif
+                            <p>{{ $review->comment }}</p>
+                            </p>
+                        </div>
+
+                        <div class="review-actions">
+                            <button class="like-btn" onclick="likeReview(1)">
+                                <i class="fas fa-thumbs-up"></i> Suka
+                            </button>
+                            <button class="reply-btn" onclick="replyToReview(1)">
+                                <i class="fas fa-reply"></i> Balas
+                            </button>
                         </div>
                     </div>
-
-                    <div class="review-content">
-                        @if ($review->media_path)
-                        <img src="/{{ $review->media_path }}" alt="">
-                        @endif
-                        <p>{{ $review->comment }}</p>
-                        </p>
-                    </div>
-
-                    <div class="review-actions">
-                        <button class="like-btn" onclick="likeReview(1)">
-                            <i class="fas fa-thumbs-up"></i> Suka
-                        </button>
-                        <button class="reply-btn" onclick="replyToReview(1)">
-                            <i class="fas fa-reply"></i> Balas
-                        </button>
-                    </div>
-                </div>
                 @endforeach
 
 
@@ -267,7 +354,7 @@
         </div>
     </div>
 
-      @yield('content')
+    @yield('content')
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-column">
@@ -319,7 +406,7 @@
         </div>
     </footer>
 
-    <script src="{{asset('js/index.js')}}"></script>
+    <script src="{{ asset('js/index.js') }}"></script>
 </body>
 
 </html>

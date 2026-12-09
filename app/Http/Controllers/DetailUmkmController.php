@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\UmkmReview;
+use App\Services\BlobStorageService;
 use Illuminate\Http\Request;
 
 class DetailUmkmController extends Controller
@@ -12,7 +13,7 @@ class DetailUmkmController extends Controller
         return view('umkm.store');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, BlobStorageService $blobStorage)
     {
 
 
@@ -26,9 +27,7 @@ class DetailUmkmController extends Controller
         ]);
         $file = $request->file('media');
         if ($file) {
-            $filename = time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads'), $filename);
-            $data['media_path'] = 'uploads/' . $filename;
+            $data['media_path'] = $blobStorage->upload($file, 'uploads', 'public_uploads');
         } else {
             $data['media_path'] = null;
         }

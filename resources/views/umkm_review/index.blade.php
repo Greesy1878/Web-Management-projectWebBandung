@@ -28,14 +28,15 @@
             @if ($review->media_path)
                 <div>
                     @php
-                        $ext = pathinfo($review->media_path, PATHINFO_EXTENSION);
+                        $mediaUrl = \App\Services\BlobStorageService::mediaUrl($review->media_path);
+                        $ext = pathinfo(parse_url($review->media_path, PHP_URL_PATH) ?? $review->media_path, PATHINFO_EXTENSION);
                     @endphp
 
                     @if (in_array(strtolower($ext), ['jpg', 'jpeg', 'png']))
-                        <img src="{{ asset('storage/' . $review->media_path) }}" width="200" alt="Review Media">
+                        <img src="{{ $mediaUrl }}" width="200" alt="Review Media">
                     @elseif(in_array(strtolower($ext), ['mp4', 'avi']))
                         <video controls width="200">
-                            <source src="{{ asset('storage/' . $review->media_path) }}">
+                            <source src="{{ $mediaUrl }}">
                         </video>
                     @endif
                 </div>

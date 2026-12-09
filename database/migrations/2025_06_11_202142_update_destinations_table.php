@@ -13,8 +13,6 @@ return new class extends Migration
     {
         Schema::table('destinations', function (Blueprint $table) {
             $table->text('imageberita');
-            $table->text('imagedestination');
-
         });
     }
 

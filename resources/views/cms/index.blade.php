@@ -297,12 +297,7 @@
     <div class="gallery-item">
         <img src="{{ asset('img/bandung_img/logo-rrkr.png') }}" alt="Gallery 1">
     </div>
-    <div class="gallery-item">
-        <img src="{{ asset('img/bandung_img/logo-disbudpar.png') }}" alt="Gallery 2">
-    </div>
-    <div class="gallery-item">
-        <img src="{{ asset('img/bandung_img/logo-telkom.png') }}" alt="Gallery 3">
-    </div>
+    
 </section>
 
 @endsection

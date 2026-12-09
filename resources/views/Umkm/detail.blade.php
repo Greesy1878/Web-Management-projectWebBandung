@@ -147,7 +147,94 @@
                 <!-- Map -->
                 <div class="lokasi-section">
                     <h3 class="map-title">Peta Lokasi</h3>
-                    <diV class="map-container">{!! $umkmdestination->map !!} </diV>
+                    @php
+                        $mapValue = trim((string) $umkmdestination->map);
+                        $mapEmbedUrl = null;
+
+                        if ($mapValue !== '') {
+                            if (preg_match('/<iframe[^>]+src=["\']([^"\']+)/i', $mapValue, $iframeMatch)) {
+                                $mapEmbedUrl = $iframeMatch[1];
+                            } elseif (
+                                preg_match(
+                                    '/(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)/',
+                                    $mapValue,
+                                    $coordinateMatch,
+                                )
+                            ) {
+                                $mapEmbedUrl =
+                                    'https://www.google.com/maps?q=' .
+                                    rawurlencode($coordinateMatch[1] . ',' . $coordinateMatch[2]) .
+                                    '&output=embed';
+                            } elseif (filter_var($mapValue, FILTER_VALIDATE_URL)) {
+                                $resolvedMapUrl = $mapValue;
+                                if (
+                                    str_contains($mapValue, 'maps.app.goo.gl') ||
+                                    str_contains($mapValue, 'goo.gl/maps')
+                                ) {
+                                    $ch = curl_init($mapValue);
+                                    if ($ch) {
+                                        curl_setopt_array($ch, [
+                                            CURLOPT_NOBODY => true,
+                                            CURLOPT_FOLLOWLOCATION => true,
+                                            CURLOPT_RETURNTRANSFER => true,
+                                            CURLOPT_TIMEOUT => 5,
+                                        ]);
+                                        curl_exec($ch);
+                                        $resolvedMapUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL) ?: $mapValue;
+                                        curl_close($ch);
+                                    }
+                                }
+
+                                if (
+                                    preg_match(
+                                        '/search\/(-?\d+(?:\.\d+)*)[,+]+(-?\d+(?:\.\d+)*)/',
+                                        $resolvedMapUrl,
+                                        $coordinateMatch,
+                                    ) ||
+                                    preg_match(
+                                        '/@(-?\d+(?:\.\d+)*)[,+]+(-?\d+(?:\.\d+)*)/',
+                                        $resolvedMapUrl,
+                                        $coordinateMatch,
+                                    ) ||
+                                    preg_match(
+                                        '/[?!]3d(-?\d+(?:\.\d+)*)[!&]4d(-?\d+(?:\.\d+)*)/',
+                                        $resolvedMapUrl,
+                                        $coordinateMatch,
+                                    ) ||
+                                    preg_match(
+                                        '/[q=](-?\d+(?:\.\d+)*)[,+]+(-?\d+(?:\.\d+)*)/',
+                                        $resolvedMapUrl,
+                                        $coordinateMatch,
+                                    )
+                                ) {
+                                    $mapEmbedUrl =
+                                        'https://www.google.com/maps?q=' .
+                                        rawurlencode($coordinateMatch[1] . ',' . $coordinateMatch[2]) .
+                                        '&z=15&output=embed';
+                                } elseif (str_contains($resolvedMapUrl, 'google.com/maps')) {
+                                    $mapEmbedUrl =
+                                        $resolvedMapUrl .
+                                        (str_contains($resolvedMapUrl, '?') ? '&' : '?') .
+                                        'output=embed';
+                                }
+                            }
+                        }
+                    @endphp
+
+                    <div class="map-container">
+                        @if ($mapEmbedUrl)
+                            <iframe src="{{ $mapEmbedUrl }}" width="100%" height="350" style="border:0"
+                                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+                                title="Peta Lokasi {{ $umkmdestination->title }}"></iframe>
+                        @elseif ($mapValue)
+                            <a href="{{ filter_var($mapValue, FILTER_VALIDATE_URL) ? $mapValue : 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($mapValue) }}"
+                                target="_blank" rel="noopener noreferrer">
+                                Buka lokasi di Google Maps
+                            </a>
+                        @else
+                            <p>Peta lokasi belum tersedia.</p>
+                        @endif
+                    </div>
                 </div>
 
             </div>
@@ -228,7 +315,7 @@
 
                         <div class="review-content">
                             @if ($umkmreview->media_path)
-                                <img src="/{{ $umkmreview->media_path }}" alt="">
+                                <img src="{{ \App\Services\BlobStorageService::mediaUrl($umkmreview->media_path) }}" alt="">
                             @endif
                             <p>{{ $umkmreview->comment }}</p>
                             </p>

@@ -9,12 +9,15 @@
         <p><strong>{{ $review->name }}</strong> ({{ $review->email }}) memberi rating {{ $review->rating }}/5</p>
         <p>{{ $review->comment }}</p>
         @if($review->media_path)
+            @php
+                $mediaUrl = \App\Services\BlobStorageService::mediaUrl($review->media_path);
+            @endphp
             <div>
                 @if(Str::endsWith($review->media_path, ['.jpg', '.jpeg', '.png']))
-                    <img src="{{ asset('storage/' . $review->media_path) }}" width="200">
+                    <img src="{{ $mediaUrl }}" width="200">
                 @elseif(Str::endsWith($review->media_path, ['.mp4', '.avi']))
                     <video controls width="200">
-                        <source src="{{ asset('storage/' . $review->media_path) }}">
+                        <source src="{{ $mediaUrl }}">
                     </video>
                 @endif
             </div>

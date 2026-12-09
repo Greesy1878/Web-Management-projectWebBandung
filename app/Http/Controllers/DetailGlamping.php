@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Review;
+use App\Services\BlobStorageService;
 use Illuminate\Http\Request;
 
 class DetailGlamping extends Controller
@@ -12,7 +13,7 @@ class DetailGlamping extends Controller
         return view('detailglamping.index');
     }
 
-    public function store(Request $request)
+    public function store(Request $request, BlobStorageService $blobStorage)
     {
       $data = $request->validate([
         'name' => 'required|string|max:255',
@@ -24,9 +25,7 @@ class DetailGlamping extends Controller
       ]);
       $file = $request->file('media');
       if ($file) {
-          $filename = time() . '.' . $file->getClientOriginalExtension();
-          $file->move(public_path('uploads'), $filename);
-          $data['media_path'] = 'uploads/' . $filename;
+          $data['media_path'] = $blobStorage->upload($file, 'uploads', 'public_uploads');
       } else {
           $data['media_path'] = null;
       }

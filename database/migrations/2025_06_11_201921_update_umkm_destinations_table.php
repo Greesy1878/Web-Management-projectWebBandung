@@ -12,10 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('umkm_destinations', function (Blueprint $table) {
-            
             $table->text('imageberita');
-            $table->text('imagedestination');
-            
         });
     }
 
