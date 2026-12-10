@@ -15,7 +15,6 @@ class NeonPostgresConnector extends PostgresConnector
         }
 
         $endpoint = explode('.', $host, 2)[0];
-        $endpoint = preg_replace('/-pooler$/', '', $endpoint);
 
         if (! preg_match('/^ep-[a-z0-9-]+$/i', $endpoint)) {
             return parent::getDsn($config);
