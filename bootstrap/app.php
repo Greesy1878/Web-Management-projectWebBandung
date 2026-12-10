@@ -25,10 +25,16 @@ $app = Application::configure(basePath: dirname(__DIR__))
 
             error_log('tourism-route-exception '.json_encode([
                 'exception' => $exception::class,
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
                 'code' => $exception->getCode(),
                 'sqlState' => $errorInfo[0] ?? null,
                 'previous' => $previous ? [
                     'exception' => $previous::class,
+                    'message' => $previous->getMessage(),
+                    'file' => $previous->getFile(),
+                    'line' => $previous->getLine(),
                     'code' => $previous->getCode(),
                 ] : null,
             ]));
