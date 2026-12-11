@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 
                     <div class="container mt-4">
                         <h3 class="text-secondary mb-4">Edit UMKM</h3>
+                        @include('partials.validation-errors')
                         <div class="row">
                             <!-- Kolom Kiri -->
                             <div class="col-md-6">

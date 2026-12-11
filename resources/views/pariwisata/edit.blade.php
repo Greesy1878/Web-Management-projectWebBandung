@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Route;
                     @method('PUT')
 
                     <div class="container mt-4">
-                        <h3 class="text-secondary mb-4">Edit UMKM</h3>
+                        <h3 class="text-secondary mb-4">Edit Pariwisata</h3>
+                        @include('partials.validation-errors')
                         <div class="row">
                             <!-- Kolom Kiri -->
                             <div class="col-md-6">

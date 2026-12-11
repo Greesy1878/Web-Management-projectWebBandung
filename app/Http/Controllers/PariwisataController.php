@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DestinationRequest;
 use App\Models\Destination;
-use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class PariwisataController extends Controller
@@ -32,40 +32,18 @@ class PariwisataController extends Controller
         return view('pariwisata.edit', compact('destination'));
     }
 
-    public function store(Request $request)
+    public function store(DestinationRequest $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'service' => 'nullable|string',
-            'map' => 'nullable|string',
-            'lokasi' => 'nullable|string|max:255',
-            'image' => 'nullable|url|max:500',
-            'imageberita' => 'nullable|url|max:500',
-            'imagedestination' => 'nullable|url|max:500',
-        ]);
-
-        Destination::create($validated);
+        Destination::create($request->validated());
 
         Alert::success('Sukses', 'Destinasi berhasil ditambahkan');
         return back();
     }
 
-    public function update(Request $request, $id)
+    public function update(DestinationRequest $request, $id)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'service' => 'nullable|string',
-            'map' => 'nullable|string',
-            'lokasi' => 'nullable|string|max:255',
-            'image' => 'nullable|url|max:500',
-            'imageberita' => 'nullable|url|max:500',
-            'imagedestination' => 'nullable|url|max:500',
-        ]);
-
         $destination = Destination::findOrFail($id);
-        $destination->update($validated);
+        $destination->update($request->validated());
 
         Alert::success('Berhasil', 'Data destinasi berhasil diperbarui');
         return redirect()->route('admin.index');

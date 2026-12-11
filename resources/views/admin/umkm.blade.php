@@ -9,49 +9,74 @@
                         @csrf
                         <div class="container mt-4">
                             <h3 class="text-secondary mb-4">UMKM</h3>
+                            @include('partials.validation-errors')
                             <div class="row">
                                 <div class="col-md-6">
                                     <!-- Title -->
                                     <div class="form-group">
-                                        <label for="title">Title</label>
-                                        <input type="text" class="form-control" name="title" id="title"
-                                            placeholder="Enter title">
+                                        <label for="title">Title <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control @error('title') is-invalid @enderror" name="title" id="title"
+                                            value="{{ old('title') }}" placeholder="Enter title">
+                                        @error('title')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                     <div class="form-group">
-                                        <label for="lokasi">Location</label>
-                                        <input type="text" class="form-control" name="lokasi" id="lokasi"
-                                            placeholder="Enter location/address">
+                                        <label for="lokasi">Location <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control @error('lokasi') is-invalid @enderror" name="lokasi" id="lokasi"
+                                            value="{{ old('lokasi') }}" placeholder="Enter location/address">
+                                        @error('lokasi')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                     <!-- Service -->
                                     <div class="form-group">
-                                        <label for="service">Service</label>
-                                        <textarea class="form-control" name="service" id="service" placeholder="Enter services"></textarea>
+                                        <label for="service">Service <span class="text-danger">*</span></label>
+                                        <textarea class="form-control @error('service') is-invalid @enderror" name="service" id="service" placeholder="Enter services">{{ old('service') }}</textarea>
+                                        @error('service')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                     <div class="form-group">
-                                        <label for="map">Google Map Coordinates</label>
-                                        <textarea class="form-control" name="map" id="map" placeholder="Latitude, Longitude"></textarea>
+                                        <label for="map">Google Map Coordinates <span class="text-danger">*</span></label>
+                                        <textarea class="form-control @error('map') is-invalid @enderror" name="map" id="map" placeholder="Latitude, Longitude">{{ old('map') }}</textarea>
+                                        @error('map')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                     <div class="form-group">
-                                        <label for="content">Content</label>
-                                        <textarea class="form-control" name="content" id="content" rows="3" placeholder="Enter content"></textarea>
+                                        <label for="content">Content <span class="text-danger">*</span></label>
+                                        <textarea class="form-control @error('content') is-invalid @enderror" name="content" id="content" rows="3" placeholder="Enter content">{{ old('content') }}</textarea>
+                                        @error('content')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="image">Main Image URL</label>
-                                        <input type="url" class="form-control" name="image" id="image"
-                                            placeholder="https://example.com/image.jpg">
+                                        <label for="image">Main Image URL <span class="text-danger">*</span></label>
+                                        <input type="url" class="form-control @error('image') is-invalid @enderror" name="image" id="image"
+                                            value="{{ old('image') }}" placeholder="https://example.com/image.jpg">
+                                        @error('image')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                     <div class="form-group">
-                                        <label for="imageberita">News Image URL</label>
-                                        <input type="url" class="form-control" name="imageberita" id="imageberita"
-                                            placeholder="https://example.com/news-image.jpg">
+                                        <label for="imageberita">News Image URL <span class="text-danger">*</span></label>
+                                        <input type="url" class="form-control @error('imageberita') is-invalid @enderror" name="imageberita" id="imageberita"
+                                            value="{{ old('imageberita') }}" placeholder="https://example.com/news-image.jpg">
+                                        @error('imageberita')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                     <div class="form-group">
-                                        <label for="imagedestination">Destination Image URL</label>
-                                        <input type="url" class="form-control" name="imagedestination"
-                                            id="imagedestination" placeholder="https://example.com/destination.jpg">
+                                        <label for="imagedestination">Destination Image URL <span class="text-danger">*</span></label>
+                                        <input type="url" class="form-control @error('imagedestination') is-invalid @enderror" name="imagedestination"
+                                            id="imagedestination" value="{{ old('imagedestination') }}" placeholder="https://example.com/destination.jpg">
+                                        @error('imagedestination')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                 </div>
                             </div>
@@ -61,9 +86,6 @@
                 </div>
             </div>
         </div>
-        @if ($errors->any())
-            @dd($errors)
-        @endif
 
         {{-- TABLE LIST UMKM --}}
         <div class="container mt-5">

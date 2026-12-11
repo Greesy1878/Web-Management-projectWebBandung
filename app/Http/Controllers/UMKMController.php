@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DestinationRequest;
 use App\Models\UmkmDestination;
-use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class UMKMController extends Controller
@@ -32,40 +32,18 @@ class UMKMController extends Controller
         return view('umkm.edit', compact('umkmdestination'));
     }
 
-    public function store(Request $request)
+    public function store(DestinationRequest $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'service' => 'nullable|string',
-            'map' => 'nullable|string',
-            'lokasi' => 'nullable|string|max:255',
-            'image' => 'nullable|url|max:500',
-            'imageberita' => 'nullable|url|max:500',
-            'imagedestination' => 'nullable|url|max:500',
-        ]);
-
-        UmkmDestination::create($validated);
+        UmkmDestination::create($request->validated());
 
         Alert::success('Success', 'Berhasil menambahkan destinasi UMKM');
         return back();
     }
 
-    public function update(Request $request, $id)
+    public function update(DestinationRequest $request, $id)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'content' => 'required|string',
-            'service' => 'nullable|string',
-            'map' => 'nullable|string',
-            'lokasi' => 'nullable|string|max:255',
-            'image' => 'nullable|url|max:500',
-            'imageberita' => 'nullable|url|max:500',
-            'imagedestination' => 'nullable|url|max:500',
-        ]);
-
         $umkm = UmkmDestination::findOrFail($id);
-        $umkm->update($validated);
+        $umkm->update($request->validated());
 
         Alert::success('Berhasil', 'Data UMKM berhasil diperbarui');
         return redirect()->route('umkm.index');
